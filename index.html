@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeQuest - Gamified Learning Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+            --text: #334155;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--light);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--warning), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Dashboard Section */
+        .dashboard {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .welcome {
+            margin-bottom: 2rem;
+        }
+
+        .welcome h1 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .welcome p {
+            color: var(--text);
+            font-size: 1.1rem;
+        }
+
+        .progress-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .progress-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 1.5rem;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+        }
+
+        .progress-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-card p {
+            opacity: 0.9;
+        }
+
+        /* Course Grid */
+        .section-title {
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .course-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .course-card.locked {
+            opacity: 0.7;
+        }
+
+        .course-header {
+            height: 150px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-header::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255,255,255,0.1) 10px,
+                rgba(255,255,255,0.1) 20px
+            );
+            animation: slide 20s linear infinite;
+        }
+
+        @keyframes slide {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .course-icon {
+            font-size: 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .course-body {
+            padding: 1.5rem;
+        }
+
+        .course-title {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .course-desc {
+            color: var(--text);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 10px;
+        }
+
+        .meta-item {
+            text-align: center;
+        }
+
+        .meta-label {
+            font-size: 0.85rem;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+        }
+
+        .meta-value {
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .course-progress {
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--primary));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .course-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .course-btn.start {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .course-btn.continue {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+        }
+
+        .course-btn.locked {
+            background: var(--border);
+            color: var(--text);
+            cursor: not-allowed;
+        }
+
+        .course-btn:not(.locked):hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow);
+        }
+
+        .lock-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Course Detail View */
+        .course-detail {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .course-detail.active {
+            display: block;
+        }
+
+        .back-btn {
+            background: var(--border);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .lesson-list {
+            margin-bottom: 2rem;
+        }
+
+        .lesson-item {
+            background: var(--light);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .lesson-item:hover {
+            background: #e0e7ff;
+            transform: translateX(5px);
+        }
+
+        .lesson-item.completed {
+            border-left-color: var(--success);
+            background: #d1fae5;
+        }
+
+        .lesson-title {
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .lesson-type {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Quiz Section */
+        .quiz-container {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .quiz-container.active {
+            display: block;
+        }
+
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .quiz-question {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: var(--light);
+            border-radius: 10px;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quiz-option {
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: #e0e7ff;
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background: #e0e7ff;
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: #d1fae5;
+        }
+
+        .quiz-option.wrong {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        /* Game Section */
+        .game-container {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .game-container.active {
+            display: block;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .game-card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .game-card:hover {
+            transform: scale(1.05);
+        }
+
+        .game-card.flipped {
+            background: white;
+            border: 2px solid var(--primary);
+        }
+
+        .game-card.matched {
+            background: var(--success);
+            cursor: default;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 10px;
+        }
+
+        .game-stat {
+            text-align: center;
+        }
+
+        .game-stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .reward-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .reward-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .reward-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+        }
+
+        .reward-title {
+            font-size: 2rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .reward-xp {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--warning), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .user-stats {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .course-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="logo">🎮 CodeQuest</div>
+            <div class="user-stats">
+                <div class="stat-item">
+                    <div class="stat-icon">⭐</div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text);">Total XP</div>
+                        <div class="stat-value" id="totalXP">0</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">🏆</div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text);">Courses</div>
+                        <div class="stat-value" id="completedCourses">0/4</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <div class="welcome">
+                <h1>স্বাগতম, শিক্ষার্থী! 👋</h1>
+                <p>আপনার শেখার যাত্রা শুরু করুন এবং XP অর্জন করে নতুন কোর্স আনলক করুন</p>
+            </div>
+            <div class="progress-overview">
+                <div class="progress-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <h3 id="dashXP">0</h3>
+                    <p>Total XP Earned</p>
+                </div>
+                <div class="progress-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    <h3 id="dashCourses">0</h3>
+                    <p>Courses Unlocked</p>
+                </div>
+                <div class="progress-card" style="background: linear-gradient(135deg, #ec4899, #db2777);">
+                    <h3 id="dashLessons">0</h3>
+                    <p>Lessons Completed</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course List View -->
+        <div id="courseListView">
+            <h2 class="section-title">📚 কোর্স সমূহ</h2>
+            <div class="course-grid">
+                <!-- JavaScript Course -->
+                <div class="course-card" data-course="javascript">
+                    <div class="course-header">
+                        <div class="course-icon">📜</div>
+                    </div>
+                    <div class="course-body">
+                        <h3 class="course-title">JavaScript Mastery</h3>
+                        <p class="course-desc">ওয়েব ডেভেলপমেন্টের জন্য সবচেয়ে জনপ্রিয় প্রোগ্রামিং ভাষা শিখুন</p>
+                        <div class="course-meta">
+                            <div class="meta-item">
+                                <div class="meta-label">Lessons</div>
+                                <div class="meta-value">8</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">XP Reward</div>
+                                <div class="meta-value">500</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Level</div>
+                                <div class="meta-value">Beginner</div>
+                            </div>
+                        </div>
+                        <div class="course-progress">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.9rem; color: var(--text);">Progress</span>
+                                <span style="font-size: 0.9rem; font-weight: bold; color: var(--primary);">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <button class="course-btn start" onclick="openCourse('javascript')">শুরু করুন</button>
+                    </div>
+                </div>
+
+                <!-- Flutter Course -->
+                <div class="course-card locked" data-course="flutter">
+                    <div class="lock-badge">🔒 500 XP প্রয়োজন</div>
+                    <div class="course-header">
+                        <div class="course-icon">📱</div>
+                    </div>
+                    <div class="course-body">
+                        <h3 class="course-title">Flutter Development</h3>
+                        <p class="course-desc">ক্রস-প্ল্যাটফর্ম মোবাইল অ্যাপ তৈরি করতে শিখুন</p>
+                        <div class="course-meta">
+                            <div class="meta-item">
+                                <div class="meta-label">Lessons</div>
+                                <div class="meta-value">10</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">XP Reward</div>
+                                <div class="meta-value">750</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Level</div>
+                                <div class="meta-value">Intermediate</div>
+                            </div>
+                        </div>
+                        <div class="course-progress">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.9rem; color: var(--text);">Progress</span>
+                                <span style="font-size: 0.9rem; font-weight: bold; color: var(--primary);">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <button class="course-btn locked" disabled>🔒 Locked</button>
+                    </div>
+                </div>
+
+                <!-- Web Development Course -->
+                <div class="course-card locked" data-course="webdev">
+                    <div class="lock-badge">🔒 1250 XP প্রয়োজন</div>
+                    <div class="course-header">
+                        <div class="course-icon">🌐</div>
+                    </div>
+                    <div class="course-body">
+                        <h3 class="course-title">Full Stack Web Development</h3>
+                        <p class="course-desc">সম্পূর্ণ ওয়েব অ্যাপ্লিকেশন তৈরি করার দক্ষতা অর্জন করুন</p>
+                        <div class="course-meta">
+                            <div class="meta-item">
+                                <div class="meta-label">Lessons</div>
+                                <div class="meta-value">12</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">XP Reward</div>
+                                <div class="meta-value">1000</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Level</div>
+                                <div class="meta-value">Advanced</div>
+                            </div>
+                        </div>
+                        <div class="course-progress">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.9rem; color: var(--text);">Progress</span>
+                                <span style="font-size: 0.9rem; font-weight: bold; color: var(--primary);">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <button class="course-btn locked" disabled>🔒 Locked</button>
+                    </div>
+                </div>
+
+                <!-- Kotlin Course -->
+                <div class="course-card locked" data-course="kotlin">
+                    <div class="lock-badge">🔒 2250 XP প্রয়োজন</div>
+                    <div class="course-header">
+                        <div class="course-icon">☕</div>
+                    </div>
+                    <div class="course-body">
+                        <h3 class="course-title">Kotlin Programming</h3>
+                        <p class="course-desc">Android অ্যাপ ডেভেলপমেন্টের জন্য আধুনিক ভাষা শিখুন</p>
+                        <div class="course-meta">
+                            <div class="meta-item">
+                                <div class="meta-label">Lessons</div>
+                                <div class="meta-value">9</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">XP Reward</div>
+                                <div class="meta-value">800</div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-label">Level</div>
+                                <div class="meta-value">Intermediate</div>
+                            </div>
+                        </div>
+                        <div class="course-progress">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span style="font-size: 0.9rem; color: var(--text);">Progress</span>
+                                <span style="font-size: 0.9rem; font-weight: bold; color: var(--primary);">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <button class="course-btn locked" disabled>🔒 Locked</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Detail View -->
+        <div class="course-detail" id="courseDetail">
+            <button class="back-btn" onclick="backToCourses()">← কোর্স তালিকায় ফিরে যান</button>
+            <h2 id="courseDetailTitle" style="color: var(--dark); margin-bottom: 2rem;"></h2>
+            <div class="lesson-list" id="lessonList"></div>
+        </div>
+
+        <!-- Quiz View -->
+        <div class="quiz-container" id="quizContainer">
+            <button class="back-btn" onclick="backToCourse()">← পিছনে যান</button>
+            <div class="quiz-header">
+                <h2 style="color: var(--dark);">📝 Quiz Time!</h2>
+                <p style="color: var(--text); margin-top: 0.5rem;">আপনার জ্ঞান পরীক্ষা করুন</p>
+            </div>
+            <div class="quiz-question" id="quizQuestion"></div>
+            <div class="quiz-options" id="quizOptions"></div>
+            <button class="course-btn start" id="quizSubmit" onclick="submitQuiz()" style="display: none;">উত্তর জমা দিন</button>
+            <button class="course-btn continue" id="quizNext" onclick="nextAfterQuiz()" style="display: none;">পরবর্তী →</button>
+        </div>
+
+        <!-- Game View -->
+        <div class="game-container" id="gameContainer">
+            <button class="back-btn" onclick="backToCourse()">← পিছনে যান</button>
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <h2 style="color: var(--dark);">🎮 Memory Match Game</h2>
+                <p style="color: var(--text); margin-top: 0.5rem;">সব কার্ড মিলিয়ে XP জিতুন!</p>
+            </div>
+            <div class="game-stats">
+                <div class="game-stat">
+                    <div class="game-stat-value" id="gameTime">0</div>
+                    <div style="color: var(--text); margin-top: 0.25rem;">Seconds</div>
+                </div>
+                <div class="game-stat">
+                    <div class="game-stat-value" id="gameMoves">0</div>
+                    <div style="color: var(--text); margin-top: 0.25rem;">Moves</div>
+                </div>
+                <div class="game-stat">
+                    <div class="game-stat-value" id="gameMatches">0/8</div>
+                    <div style="color: var(--text); margin-top: 0.25rem;">Matches</div>
+                </div>
+            </div>
+            <div class="game-board" id="gameBoard"></div>
+        </div>
+    </div>
+
+    <!-- Reward Popup -->
+    <div class="overlay" id="overlay"></div>
+    <div class="reward-popup" id="rewardPopup">
+        <div class="reward-icon">🎉</div>
+        <div class="reward-title">অভিনন্দন!</div>
+        <div class="reward-xp" id="rewardXP">+100 XP</div>
+        <p style="color: var(--text); margin-bottom: 1.5rem;">আপনি সফলভাবে সম্পন্ন করেছেন!</p>
+        <button class="course-btn continue" onclick="closeReward()">চালিয়ে যান</button>
+    </div>
+
+    <script>
+        // Data Structure
+        let userData = {
+            totalXP: 0,
+            courses: {
+                javascript: { unlocked: true, progress: 0, completed: [] },
+                flutter: { unlocked: false, progress: 0, completed: [] },
+                webdev: { unlocked: false, progress: 0, completed: [] },
+                kotlin: { unlocked: false, progress: 0, completed: [] }
+            }
+        };
+
+        const courseData = {
+            javascript: {
+                title: 'JavaScript Mastery',
+                lessons: [
+                    { id: 1, title: 'Introduction to JavaScript', type: 'Content', xp: 50 },
+                    { id: 2, title: 'Variables and Data Types', type: 'Content', xp: 50 },
+                    { id: 3, title: 'Quiz: Basics', type: 'Quiz', xp: 100 },
+                    { id: 4, title: 'Functions and Scope', type: 'Content', xp: 50 },
+                    { id: 5, title: 'Memory Match Game', type: 'Game', xp: 150 },
+                    { id: 6, title: 'Arrays and Objects', type: 'Content', xp: 50 },
+                    { id: 7, title: 'Final Quiz', type: 'Quiz', xp: 100 },
+                    { id: 8, title: 'Challenge Game', type: 'Game', xp: 150 }
+                ],
+                unlockXP: 0
+            },
+            flutter: {
+                title: 'Flutter Development',
+                lessons: [
+                    { id: 1, title: 'Introduction to Flutter', type: 'Content', xp: 75 },
+                    { id: 2, title: 'Widgets Basics', type: 'Content', xp: 75 },
+                    { id: 3, title: 'Quiz: Flutter Basics', type: 'Quiz', xp: 150 }
+                ],
+                unlockXP: 500
+            },
+            webdev: {
+                title: 'Full Stack Web Development',
+                lessons: [
+                    { id: 1, title: 'HTML & CSS Fundamentals', type: 'Content', xp: 100 },
+                    { id: 2, title: 'Responsive Design', type: 'Content', xp: 100 }
+                ],
+                unlockXP: 1250
+            },
+            kotlin: {
+                title: 'Kotlin Programming',
+                lessons: [
+                    { id: 1, title: 'Kotlin Basics', type: 'Content', xp: 90 },
+                    { id: 2, title: 'OOP in Kotlin', type: 'Content', xp: 90 }
+                ],
+                unlockXP: 2250
+            }
+        };
+
+        const quizQuestions = [
+            {
+                question: 'JavaScript কোন ধরনের ভাষা?',
+                options: ['Compiled Language', 'Interpreted Language', 'Assembly Language', 'Machine Language'],
+                correct: 1
+            },
+            {
+                question: 'কোনটি JavaScript এর ডেটা টাইপ নয়?',
+                options: ['String', 'Number', 'Boolean', 'Character'],
+                correct: 3
+            }
+        ];
+
+        let currentCourse = '';
+        let currentLesson = null;
+        let selectedQuizOption = null;
+        let gameState = {
+            cards: [],
+            flipped: [],
+            matched: [],
+            moves: 0,
+            time: 0,
+            timer: null
+        };
+
+        // Initialize
+        function init() {
+            updateUI();
+            checkUnlocks();
+        }
+
+        function updateUI() {
+            document.getElementById('totalXP').textContent = userData.totalXP;
+            document.getElementById('dashXP').textContent = userData.totalXP;
+            
+            const unlockedCount = Object.values(userData.courses).filter(c => c.unlocked).length;
+            document.getElementById('completedCourses').textContent = `${unlockedCount}/4`;
+            document.getElementById('dashCourses').textContent = unlockedCount;
+            
+            const totalLessons = Object.values(userData.courses).reduce((sum, c) => sum + c.completed.length, 0);
+            document.getElementById('dashLessons').textContent = totalLessons;
+        }
+
+        function checkUnlocks() {
+            if (userData.totalXP >= 500 && !userData.courses.flutter.unlocked) {
+                unlockCourse('flutter');
+            }
+            if (userData.totalXP >= 1250 && !userData.courses.webdev.unlocked) {
+                unlockCourse('webdev');
+            }
+            if (userData.totalXP >= 2250 && !userData.courses.kotlin.unlocked) {
+                unlockCourse('kotlin');
+            }
+        }
+
+        function unlockCourse(courseId) {
+            userData.courses[courseId].unlocked = true;
+            const card = document.querySelector(`[data-course="${courseId}"]`);
+            card.classList.remove('locked');
+            const lockBadge = card.querySelector('.lock-badge');
+            if (lockBadge) lockBadge.remove();
+            const btn = card.querySelector('.course-btn');
+            btn.classList.remove('locked');
+            btn.disabled = false;
+            btn.textContent = 'শুরু করুন';
+            btn.onclick = () => openCourse(courseId);
+        }
+
+        function openCourse(courseId) {
+            if (!userData.courses[courseId].unlocked) return;
+            
+            currentCourse = courseId;
+            document.getElementById('courseListView').classList.add('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('courseDetail').classList.add('active');
+            
+            const course = courseData[courseId];
+            document.getElementById('courseDetailTitle').textContent = course.title;
+            
+            const lessonList = document.getElementById('lessonList');
+            lessonList.innerHTML = '';
+            
+            course.lessons.forEach(lesson => {
+                const isCompleted = userData.courses[courseId].completed.includes(lesson.id);
+                const lessonDiv = document.createElement('div');
+                lessonDiv.className = `lesson-item ${isCompleted ? 'completed' : ''}`;
+                lessonDiv.onclick = () => startLesson(lesson);
+                lessonDiv.innerHTML = `
+                    <div class="lesson-title">${lesson.title} ${isCompleted ? '✓' : ''}</div>
+                    <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                        <span class="lesson-type">${lesson.type}</span>
+                        <span style="color: var(--warning); font-weight: bold;">+${lesson.xp} XP</span>
+                    </div>
+                `;
+                lessonList.appendChild(lessonDiv);
+            });
+        }
+
+        function backToCourses() {
+            document.getElementById('courseDetail').classList.remove('active');
+            document.getElementById('courseListView').classList.remove('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            currentCourse = '';
+        }
+
+        function startLesson(lesson) {
+            currentLesson = lesson;
+            
+            if (lesson.type === 'Quiz') {
+                showQuiz();
+            } else if (lesson.type === 'Game') {
+                showGame();
+            } else {
+                // Content type - directly complete
+                completeLesson();
+            }
+        }
+
+        function showQuiz() {
+            document.getElementById('courseDetail').classList.remove('active');
+            document.getElementById('quizContainer').classList.add('active');
+            
+            const question = quizQuestions[Math.floor(Math.random() * quizQuestions.length)];
+            document.getElementById('quizQuestion').textContent = question.question;
+            
+            const optionsDiv = document.getElementById('quizOptions');
+            optionsDiv.innerHTML = '';
+            selectedQuizOption = null;
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'quiz-option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectQuizOption(index, question.correct);
+                optionsDiv.appendChild(optionDiv);
+            });
+            
+            document.getElementById('quizSubmit').style.display = 'none';
+            document.getElementById('quizNext').style.display = 'none';
+        }
+
+        function selectQuizOption(index, correctIndex) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[index].classList.add('selected');
+            selectedQuizOption = { index, correctIndex };
+            document.getElementById('quizSubmit').style.display = 'block';
+        }
+
+        function submitQuiz() {
+            if (!selectedQuizOption) return;
+            
+            const options = document.querySelectorAll('.quiz-option');
+            if (selectedQuizOption.index === selectedQuizOption.correctIndex) {
+                options[selectedQuizOption.index].classList.add('correct');
+                setTimeout(() => {
+                    completeLesson();
+                    backToCourse();
+                }, 1500);
+            } else {
+                options[selectedQuizOption.index].classList.add('wrong');
+                options[selectedQuizOption.correctIndex].classList.add('correct');
+                document.getElementById('quizSubmit').style.display = 'none';
+                document.getElementById('quizNext').style.display = 'block';
+            }
+        }
+
+        function nextAfterQuiz() {
+            backToCourse();
+        }
+
+        function showGame() {
+            document.getElementById('courseDetail').classList.remove('active');
+            document.getElementById('gameContainer').classList.add('active');
+            initGame();
+        }
+
+        function initGame() {
+            const symbols = ['🎯', '🚀', '💎', '⭐', '🎨', '🎵', '🏆', '🔥'];
+            gameState.cards = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+            gameState.flipped = [];
+            gameState.matched = [];
+            gameState.moves = 0;
+            gameState.time = 0;
+            
+            document.getElementById('gameMoves').textContent = 0;
+            document.getElementById('gameTime').textContent = 0;
+            document.getElementById('gameMatches').textContent = '0/8';
+            
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            
+            gameState.cards.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.className = 'game-card';
+                card.dataset.index = index;
+                card.textContent = '?';
+                card.onclick = () => flipCard(index, symbol);
+                board.appendChild(card);
+            });
+            
+            if (gameState.timer) clearInterval(gameState.timer);
+            gameState.timer = setInterval(() => {
+                gameState.time++;
+                document.getElementById('gameTime').textContent = gameState.time;
+            }, 1000);
+        }
+
+        function flipCard(index, symbol) {
+            if (gameState.flipped.length >= 2 || gameState.matched.includes(index)) return;
+            
+            const cards = document.querySelectorAll('.game-card');
+            const card = cards[index];
+            
+            if (gameState.flipped.includes(index)) return;
+            
+            card.textContent = symbol;
+            card.classList.add('flipped');
+            gameState.flipped.push(index);
+            
+            if (gameState.flipped.length === 2) {
+                gameState.moves++;
+                document.getElementById('gameMoves').textContent = gameState.moves;
+                
+                setTimeout(() => {
+                    checkMatch();
+                }, 1000);
+            }
+        }
+
+        function checkMatch() {
+            const [first, second] = gameState.flipped;
+            const cards = document.querySelectorAll('.game-card');
+            
+            if (gameState.cards[first] === gameState.cards[second]) {
+                cards[first].classList.add('matched');
+                cards[second].classList.add('matched');
+                gameState.matched.push(first, second);
+                document.getElementById('gameMatches').textContent = `${gameState.matched.length / 2}/8`;
+                
+                if (gameState.matched.length === 16) {
+                    clearInterval(gameState.timer);
+                    setTimeout(() => {
+                        completeLesson();
+                        backToCourse();
+                    }, 1500);
+                }
+            } else {
+                cards[first].textContent = '?';
+                cards[second].textContent = '?';
+                cards[first].classList.remove('flipped');
+                cards[second].classList.remove('flipped');
+            }
+            
+            gameState.flipped = [];
+        }
+
+        function backToCourse() {
+            document.getElementById('quizContainer').classList.remove('active');
+            document.getElementById('gameContainer').classList.remove('active');
+            document.getElementById('courseDetail').classList.add('active');
+            if (gameState.timer) clearInterval(gameState.timer);
+        }
+
+        function completeLesson() {
+            if (!userData.courses[currentCourse].completed.includes(currentLesson.id)) {
+                userData.courses[currentCourse].completed.push(currentLesson.id);
+                userData.totalXP += currentLesson.xp;
+                showReward(currentLesson.xp);
+                updateUI();
+                checkUnlocks();
+            }
+        }
+
+        function showReward(xp) {
+            document.getElementById('rewardXP').textContent = `+${xp} XP`;
+            document.getElementById('overlay').classList.add('show');
+            document.getElementById('rewardPopup').classList.add('show');
+        }
+
+        function closeReward() {
+            document.getElementById('overlay').classList.remove('show');
+            document.getElementById('rewardPopup').classList.remove('show');
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
